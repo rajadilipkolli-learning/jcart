@@ -30,6 +30,9 @@ public class WebConfig implements WebMvcConfigurer {
 	@Value("${server.port:9443}")
 	private int serverPort;
 
+	@Value("${jcart.admin.http-redirect.enabled:true}")
+	private boolean httpRedirectEnabled;
+
 	private final PostAuthorizationFilter postAuthorizationFilter;
 
 	private final MessageSource messageSource;
@@ -87,7 +90,9 @@ public class WebConfig implements WebMvcConfigurer {
 			}
 		};
 
-		tomcat.addAdditionalTomcatConnectors(initiateHttpConnector());
+		if (httpRedirectEnabled) {
+			tomcat.addAdditionalTomcatConnectors(initiateHttpConnector());
+		}
 		return tomcat;
 	}
 
