@@ -2,7 +2,7 @@ package com.sivalabs.jcart.admin.web.controllers;
 
 import java.util.List;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;

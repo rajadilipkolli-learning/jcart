@@ -6,11 +6,13 @@ package com.sivalabs.jcart.catalog;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import com.sivalabs.jcart.entities.Category;
@@ -23,8 +25,8 @@ import com.sivalabs.jcart.entities.Category;
 @DataJpaTest
 public class CategoryRepositoryTest {
 
-	@Autowired
-	TestEntityManager testEntityManager;
+	@PersistenceContext
+	EntityManager entityManager;
 
 	@Autowired
 	CategoryRepository categoryRepository;
@@ -42,7 +44,7 @@ public class CategoryRepositoryTest {
 		Category category = new Category();
 		category.setName(name);
 		category.setDescription(description);
-		testEntityManager.persist(category);
+		entityManager.persist(category);
 
 		Category persistedCategory = categoryRepository.getByName(name);
 		assertNotNull(persistedCategory);

@@ -9,11 +9,13 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import com.sivalabs.jcart.entities.Product;
@@ -26,8 +28,8 @@ import com.sivalabs.jcart.entities.Product;
 @DataJpaTest
 public class ProductRepositoryTest {
 
-	@Autowired
-	TestEntityManager testEntityManager;
+	@PersistenceContext
+	EntityManager entityManager;
 
 	@Autowired
 	ProductRepository productRepository;
@@ -44,7 +46,7 @@ public class ProductRepositoryTest {
 		product.setName(name);
 		product.setDescription(description);
 		product.setSku(sku);
-		testEntityManager.persist(product);
+		entityManager.persist(product);
 
 		product = productRepository.findByName(name);
 		assertNotNull(product.getId());

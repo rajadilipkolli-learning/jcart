@@ -9,12 +9,14 @@ import static org.junit.Assert.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import com.sivalabs.jcart.JCartException;
@@ -39,8 +41,8 @@ public class SecurityServiceTest {
 
 	private static final String description = "JUNIT_DESCRIPTION";
 
-	@Autowired
-	TestEntityManager testEntityManager;
+	@PersistenceContext
+	EntityManager entityManager;
 
 	@Autowired
 	private UserRepository userRepository;
@@ -65,7 +67,7 @@ public class SecurityServiceTest {
 		user.setEmail(email);
 		user.setRoles(new ArrayList<Role>());
 		user.setPasswordResetToken("token");
-		testEntityManager.persist(user);
+		entityManager.persist(user);
 		securityService = new SecurityServiceImpl(userRepository, permissionRepository,
 				roleRepository);
 	}
