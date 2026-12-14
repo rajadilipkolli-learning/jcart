@@ -21,7 +21,7 @@ import static com.sivalabs.jcart.admin.web.utils.MessageCodes.INFO_PASSWRD_RESET
 import static com.sivalabs.jcart.admin.web.utils.MessageCodes.INFO_PASSWRD_UPDATED_SUCCESS;
 import static com.sivalabs.jcart.admin.web.utils.MessageCodes.LABEL_PASSWRD_RESET_EMAIL_SUBJECT;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;

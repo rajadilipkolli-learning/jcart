@@ -9,12 +9,14 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import com.sivalabs.jcart.entities.Customer;
@@ -28,8 +30,8 @@ import com.sivalabs.jcart.entities.Order;
 @DataJpaTest
 public class CustomerServiceTest {
 
-	@Autowired
-	TestEntityManager testEntityManager;
+	@PersistenceContext
+	EntityManager entityManager;
 
 	@Autowired
 	CustomerRepository customerRepository;
@@ -52,7 +54,7 @@ public class CustomerServiceTest {
 		customer.setFirstName(firstName);
 		customer.setLastName(lastName);
 		customer.setPassword(password);
-		testEntityManager.persist(customer);
+		entityManager.persist(customer);
 		customerService = new CustomerServiceImpl(customerRepository);
 	}
 

@@ -7,19 +7,19 @@ package com.sivalabs.jcart.admin.security;
  * @author Siva
  *
  */
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 @Configuration
-@EnableGlobalMethodSecurity(securedEnabled = true, proxyTargetClass = true)
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+@EnableMethodSecurity(prePostEnabled = false, securedEnabled = true, proxyTargetClass = true)
+public class WebSecurityConfig {
 
 	private final UserDetailsService customUserDetailsService;
 	private final PasswordEncoder passwordEncoder;
@@ -29,22 +29,24 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 		this.passwordEncoder = passwordEncoder;
 	}
 
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.csrf().disable().authorizeRequests()
-				.antMatchers("/resources/**", "/webjars/**", "/assets/**").permitAll()
-				.antMatchers("/", "/forgotPwd", "/resetPwd").permitAll()
-				// .antMatchers(HttpMethod.POST,"/api","/api/**").hasRole("ROLE_ADMIN")
-				.anyRequest().authenticated().and().formLogin().loginPage("/login")
-				.defaultSuccessUrl("/home").failureUrl("/login?error").permitAll().and()
-				.logout().logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
-				.permitAll().and().exceptionHandling().accessDeniedPage("/403");
-	}
+	@Bean
+	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(customUserDetailsService);
+		authenticationProvider.setPasswordEncoder(passwordEncoder);
 
-	@Autowired
-	public void configureGlobal(AuthenticationManagerBuilder auth) throws Exception {
-		auth.userDetailsService(customUserDetailsService)
-				.passwordEncoder(passwordEncoder);
+		return http
+				.authenticationProvider(authenticationProvider)
+				.csrf(csrf -> csrf.disable())
+				.authorizeHttpRequests(requests -> requests
+						.requestMatchers("/resources/**", "/webjars/**", "/assets/**").permitAll()
+						.requestMatchers("/", "/forgotPwd", "/resetPwd").permitAll()
+						.anyRequest().authenticated())
+				.formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/home")
+						.failureUrl("/login?error").permitAll())
+				.logout(logout -> logout
+						.logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/logout"))
+						.permitAll())
+				.exceptionHandling(exceptions -> exceptions.accessDeniedPage("/403"))
+				.build();
 	}
-
 }
