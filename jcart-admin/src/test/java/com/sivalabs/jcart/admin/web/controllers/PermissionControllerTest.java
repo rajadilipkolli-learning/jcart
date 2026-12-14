@@ -1,16 +1,19 @@
 package com.sivalabs.jcart.admin.web.controllers;
 
+import com.sivalabs.jcart.admin.security.WebSecurityConfig;
 import com.sivalabs.jcart.admin.web.utils.HeaderTitleConstants;
 import com.sivalabs.jcart.entities.Permission;
 import com.sivalabs.jcart.security.SecurityService;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Collections;
@@ -28,20 +31,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  */
 @WebMvcTest(PermissionController.class)
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Import(WebSecurityConfig.class)
+@MockitoBean(types = { UserDetailsService.class, PasswordEncoder.class })
 public class PermissionControllerTest {
 
 	@Autowired
 	MockMvc mockMvc;
 
-	@MockBean
+	@MockitoBean
 	private SecurityService securityService;
 
 	private PermissionController permissionController;
 
 	private final String name = "JUNIT Name";
 
-	@BeforeAll
+	@BeforeEach
 	public void setUp() {
 		Permission permission = new Permission();
 		permission.setName(name);
@@ -78,6 +82,12 @@ public class PermissionControllerTest {
 	@WithAnonymousUser
 	public void testListPermissionsWithAnonymousUser() throws Exception {
 		this.mockMvc.perform(get("/permissions")).andExpect(status().isFound());
+	}
+
+	@Test
+	@WithMockUser(roles = "USER")
+	public void testListPermissionsWithoutRequiredAuthority() throws Exception {
+		this.mockMvc.perform(get("/permissions")).andExpect(status().isForbidden());
 	}
 
 	@Test

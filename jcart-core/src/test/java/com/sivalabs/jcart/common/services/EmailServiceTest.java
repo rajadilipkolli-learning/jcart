@@ -13,7 +13,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.mail.MailException;
 import org.springframework.mail.MailSendException;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -28,7 +28,7 @@ import com.icegreen.greenmail.util.ServerSetupTest;
 @RunWith(SpringRunner.class)
 public class EmailServiceTest {
 
-	@MockBean
+	@MockitoBean
 	private EmailService emailService;
 
 	private GreenMail testSmtp;
